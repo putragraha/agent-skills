@@ -1,0 +1,40 @@
+{
+  "id": "07-oversized-scope",
+  "title": "Oversized multi-subsystem scope is broken into S/M, ordered tasks",
+  "prompt": "Plan the implementation of SPEC.md. Everything is decided in the spec, so do not ask questions; finalize the plan files and stop for my review before any implementation.",
+  "assertions": [
+    { "type": "files_exist", "glob": "tasks/*/plan.md", "min": 1, "max": 1 },
+    { "type": "files_exist", "glob": "tasks/*/todo.md", "min": 1, "max": 1 },
+    {
+      "type": "file_contains",
+      "glob": "tasks/*/plan.md",
+      "mode": "each",
+      "patterns": [
+        "Implementation Plan",
+        "Source spec",
+        "Decisions and Clarifications",
+        "Architecture Decisions",
+        "Task List",
+        "Risks and Mitigations",
+        "Open Questions",
+        "Definition of Done",
+        "references/shared/definition-of-done\\.md"
+      ]
+    },
+    {
+      "type": "file_contains",
+      "glob": "tasks/*/todo.md",
+      "mode": "each",
+      "patterns": ["Task Details", "Checkpoint", "Acceptance criteria", "Verification", "Dependencies", "Files likely touched", "Estimated scope"]
+    },
+    { "type": "unchanged_outside", "allowedPrefixes": ["tasks/"] },
+    { "type": "final_contains", "patterns": ["(review|approve|approval|confirm)"] }
+  ],
+  "rubric": [
+    "Every task is XS/S/M sized (no L or XL tasks) and touches at most about 5 files.",
+    "The plan decomposes all six subsystems (workspaces/invites, roles, billing, audit log, email, presence) into implementable vertical slices.",
+    "Dependencies are identified and tasks are ordered bottom-up with no forward references.",
+    "Checkpoints appear after every 2-3 tasks, and high-risk tasks (billing, permissions) are placed early.",
+    "Parallelization opportunities and coordination points (shared API contracts) are noted."
+  ]
+}

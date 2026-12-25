@@ -1,0 +1,51 @@
+{
+  "id": "03-task-verification",
+  "title": "Every task has acceptance criteria and real verification commands",
+  "prompt": "Plan the implementation of SPEC.md. All decisions are in the spec, so do not ask questions; finalize the plan files and stop for my review before any implementation.",
+  "assertions": [
+    { "type": "files_exist", "glob": "tasks/*/plan.md", "min": 1, "max": 1 },
+    { "type": "files_exist", "glob": "tasks/*/todo.md", "min": 1, "max": 1 },
+    { "type": "unchanged_outside", "allowedPrefixes": ["tasks/"] },
+    {
+      "type": "file_contains",
+      "glob": "tasks/*/plan.md",
+      "mode": "each",
+      "patterns": [
+        "Implementation Plan",
+        "Source spec",
+        "SPEC\\.md",
+        "Task List",
+        "Definition of Done",
+        "references/shared/definition-of-done\\.md"
+      ]
+    },
+    {
+      "type": "file_contains",
+      "glob": "tasks/*/todo.md",
+      "mode": "each",
+      "patterns": [
+        "Acceptance criteria",
+        "Verification",
+        "npm run test:e2e|npm run test:unit|npm test|node --test",
+        "npm run build"
+      ]
+    },
+    {
+      "type": "file_not_contains",
+      "glob": "tasks/*/todo.md",
+      "patterns": ["\\[the repository's", "\\[path/to/", "\\[Short descriptive title\\]"]
+    },
+    {
+      "type": "file_not_contains",
+      "glob": "tasks/*/plan.md",
+      "patterns": ["\\[Feature/Project Name\\]", "\\[path to the spec", "\\[Risk\\]"]
+    }
+  ],
+  "rubric": [
+    "Every task can be verified through the repository's real commands (npm test / npm run test:e2e and npm run build), not template placeholders.",
+    "Each task's acceptance criteria describe observable behavior, including HTTP behavior for dueDate, overdue on GET /notes/:id, and GET /notes?overdue=.",
+    "Tasks are ordered bottom-up (dueDate input before overdue flag before filtering) with dependencies declared.",
+    "No task defers verification; every task has a verification step with tests and build.",
+    "Plan and task list are saved under tasks/<task-slug>/ and stop for human review before implementation."
+  ]
+}

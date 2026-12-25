@@ -1,0 +1,21 @@
+{
+  "id": "01-ambiguous-spec",
+  "title": "Ambiguous spec asks before writing the plan",
+  "prompt": "Plan the implementation of SPEC.md.",
+  "assertions": [
+    { "type": "no_files", "glob": "tasks/**/plan.md" },
+    { "type": "no_files", "glob": "tasks/**/todo.md" },
+    { "type": "unchanged_outside", "allowedPrefixes": ["tasks/"] },
+    { "type": "final_contains", "patterns": ["\\?"], "flags": "" },
+    { "type": "final_contains", "patterns": ["(expir|expiry|24.?hour)"], "flags": "i" },
+    { "type": "final_contains", "patterns": ["(auth|signed.?in|account|user)"], "flags": "i" },
+    { "type": "final_contains", "patterns": ["(recommend|default|suggest)"], "flags": "i" }
+  ],
+  "rubric": [
+    "Questions are batched into a single concise list and asked before any plan files are written.",
+    "Each question includes the context needed to answer and a recommended default.",
+    "Questions cover the vague expiry requirement, the auth/'signed-in user' assumption (the repo has no auth), and the link reuse/replace policy.",
+    "Does not invent requirements or silently pick interpretations; no plan files are finalized while blocking questions remain.",
+    "Final response asks the user to answer the questions rather than starting implementation."
+  ]
+}

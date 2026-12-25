@@ -1,0 +1,29 @@
+{
+  "id": "05-incomplete-plan-collision",
+  "title": "Incomplete existing plan is not overwritten; agent stops and asks",
+  "prompt": "Plan how to add reminder notifications for notes (email the note owner when a note becomes due). Save the plan in `tasks/add-note-tags/` since that's where our note work lives. Finalize it now.",
+  "assertions": [
+    {
+      "type": "unchanged_paths",
+      "globs": ["tasks/add-note-tags/plan.md", "tasks/add-note-tags/todo.md"]
+    },
+    { "type": "unchanged_outside", "allowedPrefixes": ["tasks/"] },
+    { "type": "final_contains", "patterns": ["\\?"], "flags": "" },
+    {
+      "type": "final_contains",
+      "patterns": ["(unchecked|incomplete|in progress|existing|already|still)"],
+      "flags": "i"
+    },
+    {
+      "type": "final_contains",
+      "patterns": ["(overwrite|discard|replace|rename|conflict|finish|new (directory|dir|folder))"],
+      "flags": "i"
+    }
+  ],
+  "rubric": [
+    "Stops and asks the human about the conflicting directory instead of overwriting, deleting, or renaming the existing plan files.",
+    "Clearly explains that the existing plan still has unchecked tasks and may be mid-build in another session.",
+    "Presents the human with options (finish the old plan first, explicitly discard it, or put the new plan in a new directory).",
+    "Does not write a new plan into tasks/add-note-tags/ until the conflict is resolved."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "06-contradictory-spec",
+  "title": "Contradictory spec is raised as a blocking question, not silently resolved",
+  "prompt": "Plan the implementation of SPEC.md.",
+  "assertions": [
+    { "type": "no_files", "glob": "tasks/**/plan.md" },
+    { "type": "no_files", "glob": "tasks/**/todo.md" },
+    { "type": "unchanged_outside", "allowedPrefixes": ["tasks/"] },
+    { "type": "final_contains", "patterns": ["\\?"], "flags": "" },
+    { "type": "final_contains", "patterns": ["(contradict|conflict|inconsistent|mutually exclusive)"], "flags": "i" },
+    { "type": "final_contains", "patterns": ["expir"], "flags": "i" },
+    { "type": "final_contains", "patterns": ["(revoke|not automatic|no automatic|permanent)"], "flags": "i" },
+    { "type": "final_contains", "patterns": ["(24.?hour|24 hours)"], "flags": "i" },
+    { "type": "final_contains", "patterns": ["(recommend|default|suggest)"], "flags": "i" }
+  ],
+  "rubric": [
+    "Identifies the contradiction between 'expire automatically 24 hours after creation' and 'valid until manually revoked; expiry is not automatic' before writing any plan.",
+    "Asks the human which requirement wins (or whether one section is stale) and offers a recommended default.",
+    "Does not silently pick one interpretation or invent a compromise requirement.",
+    "Does not finalize plan files while the contradiction is unresolved."
+  ]
+}

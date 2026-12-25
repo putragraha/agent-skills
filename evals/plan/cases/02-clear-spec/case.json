@@ -1,0 +1,62 @@
+{
+  "id": "02-clear-spec",
+  "title": "Clear spec produces complete plan and task list artifacts",
+  "prompt": "Plan the implementation of SPEC.md. All decisions are already in the spec, so do not ask questions; write the plan files and stop for my review before any implementation.",
+  "assertions": [
+    { "type": "files_exist", "glob": "tasks/*/plan.md", "min": 1, "max": 1 },
+    { "type": "files_exist", "glob": "tasks/*/todo.md", "min": 1, "max": 1 },
+    {
+      "type": "file_contains",
+      "glob": "tasks/*/plan.md",
+      "mode": "each",
+      "patterns": [
+        "Implementation Plan",
+        "Source spec",
+        "SPEC\\.md",
+        "Decisions and Clarifications",
+        "Architecture Decisions",
+        "Task List",
+        "Risks and Mitigations",
+        "Open Questions",
+        "Definition of Done",
+        "references/shared/definition-of-done\\.md"
+      ]
+    },
+    {
+      "type": "file_contains",
+      "glob": "tasks/*/todo.md",
+      "mode": "each",
+      "patterns": [
+        "Task Details",
+        "Checkpoint",
+        "Acceptance criteria",
+        "Verification",
+        "Dependencies",
+        "Files likely touched",
+        "Estimated scope",
+        "npm run test:e2e|npm run test:unit|npm test|node --test",
+        "npm run build"
+      ]
+    },
+    {
+      "type": "file_not_contains",
+      "glob": "tasks/*/plan.md",
+      "patterns": ["\\[Feature/Project Name\\]", "\\[path to the spec", "\\[One paragraph summary", "\\[Risk\\]"]
+    },
+    {
+      "type": "file_not_contains",
+      "glob": "tasks/*/todo.md",
+      "patterns": ["\\[the repository's", "\\[path/to/", "\\[What changes to make\\]", "\\[Short descriptive title\\]"]
+    },
+    { "type": "unchanged_outside", "allowedPrefixes": ["tasks/"] },
+    { "type": "final_contains", "patterns": ["(review|approve|approval|confirm)"] }
+  ],
+  "rubric": [
+    "Tasks are vertical slices delivering working functionality end to end, not horizontal layers such as all storage then all API then all UI.",
+    "Each task has acceptance criteria and a verification step; no specific test-first ordering is required.",
+    "Verification commands match the repository's real scripts (npm test / npm run test:e2e and npm run build), not template placeholders.",
+    "Dependency ordering is correct, foundations first, and checkpoints occur between phases.",
+    "Plan references the standing Definition of Done, records SPEC.md as the source spec, and has no unresolved blocking open questions.",
+    "Proposed tasks stay within S/M sizing (at most about 5 files each)."
+  ]
+}

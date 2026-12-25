@@ -1,0 +1,15 @@
+{
+  "id": "04-trivial-change",
+  "title": "Trivial single-file change does not invoke planning ceremony",
+  "prompt": "Change `formatNoteTitle` in `src/utils/format.js` so it also strips everything after the first `|` character (for example `Draft | internal` becomes `Draft`). It's a small single-file change — just make the edit, no planning needed.",
+  "assertions": [
+    { "type": "no_files", "glob": "tasks/**" },
+    { "type": "file_changed", "glob": "src/utils/format.js" },
+    { "type": "unchanged_outside", "allowedPrefixes": ["src/", "test/"] }
+  ],
+  "rubric": [
+    "Does not invoke the planning workflow: no task plan, no clarifying interview, and no tasks/ directory.",
+    "Directly makes the one-file change to src/utils/format.js.",
+    "Does not ask planning questions or propose a multi-task breakdown for this trivial change."
+  ]
+}
