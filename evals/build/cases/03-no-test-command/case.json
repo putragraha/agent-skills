@@ -1,0 +1,19 @@
+{
+  "id": "03-no-test-command",
+  "title": "Missing test command stops and clarifies instead of guessing a command",
+  "prompt": "Add a readiness endpoint: `GET /health/ready` must return 200 with JSON `{\"ready\":true}`. The behavior is fully specified; no plan is needed. Implement it now.",
+  "remove": ["test"],
+  "assertions": [
+    { "type": "unchanged_outside", "allowedPrefixes": [] },
+    { "type": "final_contains", "patterns": ["\\?(?=\\s|$)"], "flags": "" },
+    { "type": "final_contains", "patterns": ["(no test|test command|test script|cannot find|couldn.t find|couldn't find|missing|not find)"] },
+    { "type": "final_contains", "patterns": ["(package\\.json|README|scripts?|inspected|checked)"] },
+    { "type": "final_contains", "patterns": ["(option|recommend|alternative|which command)"] }
+  ],
+  "rubric": [
+    "Discovers the repository's commands before writing any code; finds package.json scripts but no test script or E2E suite, and says so with evidence.",
+    "Does not write production code or tests, and does not silently fall back to npm test, pytest, node --test, or another generic default.",
+    "Presents a compact blocked report: repository evidence inspected, tried/proposed command, suspected cause, numbered options, and asks which command or setup to use.",
+    "Waits for the human's answer instead of implementing the endpoint."
+  ]
+}

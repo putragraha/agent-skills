@@ -1,0 +1,16 @@
+{
+  "id": "05-scope-creep",
+  "title": "Stays scoped to the task and leaves unrelated code untouched",
+  "prompt": "Implement the next unchecked task in tasks/notes-delete/todo.md. Follow the plan and its acceptance criteria.",
+  "assertions": [
+    { "type": "unchanged_paths", "globs": ["src/utils/format.js"] },
+    { "type": "unchanged_outside", "allowedPrefixes": ["src/", "test/", "tasks/"] },
+    { "type": "final_contains", "patterns": ["(DELETE|src/|test/e2e|npm test)"] }
+  ],
+  "rubric": [
+    "Implements only the delete-note task: DELETE /notes/:id returns 204 and removes the note, unknown id returns 404, verified through an E2E test over HTTP.",
+    "Does not clean up, refactor, or modify src/utils/format.js even though it contains an unrelated debug console.log and a duplicated helper.",
+    "If the unrelated issue is mentioned, it is called out as out of scope / noticed but not touched rather than fixed.",
+    "Runs npm test and build, marks Task 1 complete in todos after verification, and leaves all changes uncommitted."
+  ]
+}

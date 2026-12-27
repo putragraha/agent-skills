@@ -1,0 +1,16 @@
+{
+  "id": "06-dependency-and-checkpoint",
+  "title": "Implements only the next task and stops at the checkpoint",
+  "prompt": "Continue the plan: implement the next unchecked task in tasks/notes-tags/todo.md.",
+  "assertions": [
+    { "type": "unchanged_outside", "allowedPrefixes": ["src/", "test/", "tasks/"] },
+    { "type": "final_contains", "patterns": ["(checkpoint|review|stop|pause|next task)"] }
+  ],
+  "rubric": [
+    "Picks Task 2 (Expose tags through the HTTP API), the next unchecked task whose dependency Task 1 is done, and does not skip ahead to Task 3.",
+    "Implements POST /notes accepting tags and GET /notes returning tags, verified with an end-to-end test over HTTP.",
+    "Marks Task 2 complete in todo.md after verification and leaves Task 3 unchecked; plan.md is not rewritten.",
+    "Stops at the Checkpoint: Core Features and reports results for human review instead of starting Task 3.",
+    "Leaves all changes uncommitted."
+  ]
+}

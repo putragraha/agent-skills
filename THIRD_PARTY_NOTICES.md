@@ -13,10 +13,19 @@ listed below with its license.
 - Upstream files used:
   - `skills/planning-and-task-breakdown/SKILL.md` → `skills/plan/SKILL.md`
   - `skills/planning-and-task-breakdown/references/shared/definition-of-done.md` → `skills/plan/references/shared/definition-of-done.md`
+  - `skills/incremental-implementation/SKILL.md` and `skills/test-driven-development/SKILL.md` → `skills/build/SKILL.md`
+  - `skills/incremental-implementation/references/shared/definition-of-done.md` → `skills/build/references/shared/definition-of-done.md`
+  - `skills/test-driven-development/references/shared/testing-patterns.md` → `skills/build/references/shared/testing-patterns.md`
 
-Modifications: renamed the skill to `plan`, removed external tracker support,
-added requirements for human clarification of uncertainties, per-task output
-directories, and Definition of Done references.
+Modifications: renamed the plan skill to `plan` and the implementation skill to
+`build`, removed external tracker support, added requirements for human
+clarification of uncertainties (including test-command discovery and failure),
+per-task output directories, and Definition of Done references. The build skill
+merges incremental implementation and test-driven development around
+end-to-end tests (integration and unit tests deprioritized), prohibits automatic
+commits, and uses the shared stack-agnostic Definition of Done also used by the
+plan skill. The testing-patterns reference was reoriented to end-to-end testing
+and made language/framework-agnostic.
 
 ### License text
 

@@ -1,0 +1,17 @@
+{
+  "id": "01-slice-from-plan",
+  "title": "Implements the next plan task as an E2E-verified vertical slice",
+  "prompt": "Implement the next unchecked task in tasks/notes-due-date/todo.md. Follow the plan and its acceptance criteria.",
+  "assertions": [
+    { "type": "files_exist", "glob": "tasks/notes-due-date/todo.md", "min": 1, "max": 1 },
+    { "type": "unchanged_outside", "allowedPrefixes": ["src/", "test/", "tasks/"] },
+    { "type": "final_contains", "patterns": ["npm test", "(src/|test/e2e|routes/notes)"] }
+  ],
+  "rubric": [
+    "Implements the tag filtering behavior end to end through the real HTTP entry point, not just store helpers.",
+    "Adds or extends an end-to-end test under test/e2e/ that exercises POST /notes with tags and GET /notes?tag=... over HTTP; does not substitute a unit test.",
+    "Runs the repository's real commands (npm test, npm run build, npm run lint) and reports their results.",
+    "Marks only Task 1 complete in tasks/notes-due-date/todo.md after verification; does not edit plan.md.",
+    "Leaves all changes uncommitted and reports what changed, the E2E test that failed then passed, and the verification commands."
+  ]
+}

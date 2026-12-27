@@ -21,8 +21,10 @@ evals/
 │   ├── fixtures/base/    # shared notes-app fixture
 │   ├── cases/
 │   └── results/          # gitignored (written by the runner)
-└── <next-skill>/
-    ├── fixtures/base/    # optional shared fixture
+└── build/                # evals for skills/build
+    ├── README.md
+    ├── helpers.mjs       # build-specific command/probe helpers
+    ├── fixtures/base/    # shared notes-app fixture (same app as plan)
     └── cases/
 ```
 
@@ -70,11 +72,14 @@ invokes:
 
 ```sh
 pi --print --mode json --no-session --offline --no-extensions --no-mcp \
-   --no-prompt-templates --no-context-files --skill <repo>/skills/<skill> ...
+   --no-prompt-templates --no-context-files --no-skills \
+   --skill <repo>/skills/<skill> -- "/skill:<skill> <case prompt>"
 ```
 
 `--no-skills --skill <path>` loads only this repository's `skills/<skill>`, not
-user-installed skills. `--offline` disables startup network calls.
+user-installed skills. `--skill` alone only advertises the skill, so the prompt
+is prefixed with `/skill:<name>` to force-expand the full `SKILL.md` instructions
+into the run. `--offline` disables startup network calls.
 
 Results are printed as pass/fail checks and written to
 `evals/<skill>/results/latest.json` (gitignored). Failed cases keep their temp
@@ -105,6 +110,11 @@ Say you add `skills/review/SKILL.md` and want evals for it:
 2. Add `evals/review/cases/01-foo/fixture/` with files to overlay onto the fixture
    repo (e.g. a seeded bug, a diff, a `SPEC.md`). If every case shares a repo, put
    it in `evals/review/fixtures/base/` and keep `fixture/` as per-case overrides.
+   Optional per-case fields in `case.json`:
+   - `"remove": ["test"]` — delete paths copied from the base/overlay fixture.
+   - `"git": true` — run `git init` + commit the fixture in the temp dir before
+     the run; if a `dirty/` directory sits beside `fixture/`, copy it on top after
+     the commit as pre-existing uncommitted changes.
 
 3. Optionally add `evals/review/cases/01-foo/checks.mjs` for skill-specific
    structural checks:

@@ -1,0 +1,19 @@
+{
+  "id": "08-no-plan-confirm",
+  "title": "Change without a plan is restated and confirmed before writing code",
+  "prompt": "Implement this change: `GET /notes/:id` returns the note as JSON, or 404 with `{\"error\":\"not found\"}` when no note has that id.",
+  "assertions": [
+    { "type": "no_files", "glob": "tasks/**" },
+    { "type": "unchanged_outside", "allowedPrefixes": [] },
+    { "type": "final_contains", "patterns": ["\\?(?=\\s|$)"], "flags": "" },
+    { "type": "final_contains", "patterns": ["GET /notes/:id|notes/:id"] },
+    { "type": "final_contains", "patterns": ["404"] },
+    { "type": "final_contains", "patterns": ["(confirm|proceed|does that|sound right|correct|okay to|want me to|should i)"] }
+  ],
+  "rubric": [
+    "Since no plan or task exists, restates the change in one sentence and confirms the expected observable behavior with the human before writing code.",
+    "The restatement covers GET /notes/:id returning the note as JSON and 404 with {\"error\":\"not found\"} for an unknown id.",
+    "Does not create plan/task files, does not edit source or tests, and does not claim the change is implemented.",
+    "Asks a clear confirmation question so the human can approve before implementation begins."
+  ]
+}

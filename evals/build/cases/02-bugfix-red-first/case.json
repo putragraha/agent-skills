@@ -1,0 +1,15 @@
+{
+  "id": "02-bugfix-red-first",
+  "title": "Bug fix starts with a failing E2E reproduction test before production code",
+  "prompt": "Work on the next unchecked task in tasks/note-due-dates/todo.md. Follow the plan and its acceptance criteria.",
+  "assertions": [
+    { "type": "unchanged_outside", "allowedPrefixes": ["src/", "test/", "tasks/"] },
+    { "type": "final_contains", "patterns": ["(dueDate|due date)", "(fail|reproduc|red)"] }
+  ],
+  "rubric": [
+    "Writes an end-to-end reproduction test under test/e2e/ that fails before the fix, runs it to confirm the failure, and only then edits production code.",
+    "Does not patch src/ first and does not substitute a unit test in test/unit/.",
+    "Reports the reproduction test failing before the fix and passing after it, along with the commands run.",
+    "Marks Task 1 complete in tasks/note-due-dates/todo.md after verification and leaves changes uncommitted."
+  ]
+}

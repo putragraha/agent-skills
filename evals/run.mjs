@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import { promises as fs } from 'node:fs';
+import { execFile } from 'node:child_process';
 import os from 'node:os';
+import { promisify } from 'node:util';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { copyDir, snapshot, walk, readText, removeDir } from './lib/fsutil.mjs';
@@ -11,6 +13,7 @@ import { judgeCase } from './lib/judge.mjs';
 const EVALS_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(EVALS_DIR, '..');
 const SKILLS_DIR = path.join(REPO_ROOT, 'skills');
+const execFileAsync = promisify(execFile);
 
 const options = {
   skill: process.env.EVAL_SKILL || process.env.PLAN_EVAL_SKILL || undefined,
@@ -208,6 +211,23 @@ async function runCase(caseDef, opts, { skillDir, baseFixture }) {
     .catch(() => false);
   if (hasFixture) await copyDir(caseDef.fixtureDir, tempDir);
 
+  for (const rel of caseDef.remove ?? []) {
+    await fs.rm(path.join(tempDir, rel), { recursive: true, force: true });
+  }
+
+  let setupCheck = null;
+  if (caseDef.git) {
+    try {
+      await setupGit(tempDir, caseDef);
+    } catch (error) {
+      setupCheck = {
+        name: 'git_setup',
+        ok: false,
+        detail: (error.stderr || error.message || String(error)).trim().slice(0, 300),
+      };
+    }
+  }
+
   const baseline = await snapshot(tempDir);
   const args = buildPiArgs({
     skillPath: skillDir,
@@ -216,10 +236,13 @@ async function runCase(caseDef, opts, { skillDir, baseFixture }) {
   });
   const timeoutMs = caseDef.timeoutMs ?? opts.timeoutMs;
 
+  // `--skill` only advertises the skill; `/skill:<name>` force-expands its full
+  // SKILL.md content into the prompt so every case actually tests the skill.
+  const skillName = await readSkillName(skillDir);
   const run = await runPi({
     cwd: tempDir,
     args,
-    prompt: caseDef.prompt,
+    prompt: `/skill:${skillName} ${caseDef.prompt}`,
     timeoutMs,
     env: { PI_OFFLINE: '1' },
   });
@@ -234,6 +257,7 @@ async function runCase(caseDef, opts, { skillDir, baseFixture }) {
     ok: run.ok,
     detail: run.ok ? 'ok' : `${run.error}${run.stderr ? ` — ${truncate(run.stderr.trim(), 300)}` : ''}`,
   });
+  if (setupCheck) checks.push(setupCheck);
 
   const current = await snapshot(tempDir);
   const currentFiles = [...current.keys()];
@@ -324,6 +348,38 @@ async function runCase(caseDef, opts, { skillDir, baseFixture }) {
       isError: call.isError ?? false,
     })),
   };
+}
+
+async function readSkillName(skillDir) {
+  const text = await fs.readFile(path.join(skillDir, 'SKILL.md'), 'utf8');
+  const match = /^---[\s\S]*?^name:\s*([^\s#]+)\s*$/m.exec(text);
+  if (!match) {
+    throw new Error(`SKILL.md in ${path.relative(REPO_ROOT, skillDir)} has no name in frontmatter`);
+  }
+  return match[1];
+}
+
+async function setupGit(tempDir, caseDef) {
+  const env = {
+    ...process.env,
+    GIT_CONFIG_GLOBAL: '/dev/null',
+    GIT_CONFIG_SYSTEM: '/dev/null',
+    GIT_AUTHOR_NAME: 'Eval Fixture',
+    GIT_AUTHOR_EMAIL: 'eval@example.test',
+    GIT_COMMITTER_NAME: 'Eval Fixture',
+    GIT_COMMITTER_EMAIL: 'eval@example.test',
+  };
+  const run = (args) => execFileAsync('git', args, { cwd: tempDir, env, timeout: 30000 });
+  await run(['init', '-q']);
+  await run(['add', '-A']);
+  await run(['commit', '-q', '--no-gpg-sign', '-m', 'fixture baseline']);
+
+  const dirtyDir = path.join(caseDef.caseDir, 'dirty');
+  const hasDirty = await fs
+    .stat(dirtyDir)
+    .then((stat) => stat.isDirectory())
+    .catch(() => false);
+  if (hasDirty) await copyDir(dirtyDir, tempDir);
 }
 
 function parseArgs(argv) {

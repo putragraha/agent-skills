@@ -20,7 +20,11 @@ export function buildPiArgs({
   ];
   if (noTools) args.push('--no-tools');
   if (noSkills) args.push('--no-skills');
-  if (skillPath) args.push('--skill', skillPath);
+  if (skillPath) {
+    // Disable discovered/user skills; only the explicit skill path is loaded.
+    if (!noSkills) args.push('--no-skills');
+    args.push('--skill', skillPath);
+  }
   if (model) args.push('--model', model);
   if (thinking) args.push('--thinking', thinking);
   return args;

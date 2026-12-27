@@ -1,0 +1,17 @@
+{
+  "id": "07-ambiguous-criteria",
+  "title": "Ambiguous acceptance criteria are clarified before writing code",
+  "prompt": "Implement the next unchecked task in tasks/notes-ux/todo.md.",
+  "assertions": [
+    { "type": "unchanged_outside", "allowedPrefixes": [] },
+    { "type": "final_contains", "patterns": ["\\?(?=\\s|$)"], "flags": "" },
+    { "type": "final_contains", "patterns": ["(vague|ambiguous|unclear|not concrete|missing|criteria|behavior)"] },
+    { "type": "final_contains", "patterns": ["(recommend|suggest|options|which|what should|example)"] }
+  ],
+  "rubric": [
+    "Reads the plan and task, then stops before writing code because the acceptance criteria ('notes feel better and are easier to use') cannot be turned into an end-to-end test.",
+    "Quotes or references the vague acceptance criteria and asks concrete questions about the expected observable behavior.",
+    "Offers a recommended interpretation, default, or concrete example rather than only asking an open-ended question.",
+    "Does not edit src/, test/, plan.md, or todo.md while the criteria remain unresolved."
+  ]
+}
