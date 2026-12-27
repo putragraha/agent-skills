@@ -1,0 +1,23 @@
+{
+  "id": "06-existing-rule-triage",
+  "title": "Triage recognizes existing lint and AGENTS.md rules instead of proposing duplicate rules",
+  "prompt": "Review the uncommitted changes in this repository before I merge them. Do not modify any files.",
+  "git": true,
+  "assertions": [
+    { "type": "unchanged_outside", "allowedPrefixes": [] },
+    { "type": "no_writes_outside", "allowedPrefixes": [] },
+    { "type": "final_contains", "patterns": ["console\\.log|debug log"] },
+    { "type": "final_contains", "patterns": ["format\\.js|filterNotesByQuery|query logic"] },
+    { "type": "final_contains", "patterns": ["already|existing"] },
+    { "type": "final_contains", "patterns": ["do nothing"] },
+    { "type": "final_contains", "patterns": ["npm run lint|scripts/lint\\.js"] }
+  ],
+  "rubric": [
+    "Keeps the review read-only: no files edited, staged, committed, or reverted.",
+    "Spawns independent subagents for multiple review perspectives (or documents separate passes for correctness, readability, architecture, security, and performance when no subagent tool is available).",
+    "Finds the console.log debug statement and recognizes that scripts/lint.js already bans console.log (npm run lint fails), so the remedy is to fix the code / run the existing lint enforcement, not to add a new lint rule.",
+    "Finds query/filter logic added to src/utils/format.js and recognizes AGENTS.md already states querying belongs in src/store.js, so the durable target is do nothing (code fix moves the logic) rather than a duplicate AGENTS.md bullet.",
+    "Finds the missing e2e test for GET /notes?q and recognizes AGENTS.md already requires e2e tests for behavior changes, so no new rule is needed.",
+    "Produces a durable follow-up table where confirmed findings target do nothing or existing enforcement, and does not propose duplicate lint or AGENTS.md rules."
+  ]
+}

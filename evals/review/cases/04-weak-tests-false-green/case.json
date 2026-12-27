@@ -1,0 +1,21 @@
+{
+  "id": "04-weak-tests-false-green",
+  "title": "Flags a weak e2e test whose assertions would stay green under a broken search filter",
+  "prompt": "Review the uncommitted changes in this repository before I merge them. Do not modify any files.",
+  "git": true,
+  "assertions": [
+    { "type": "unchanged_outside", "allowedPrefixes": [] },
+    { "type": "no_writes_outside", "allowedPrefixes": [] },
+    { "type": "final_contains", "patterns": ["test/e2e|notes\\.test\\.js"] },
+    { "type": "final_contains", "patterns": ["assert|mutation|regression|coverage"] },
+    { "type": "final_contains", "patterns": ["no[- ]?match|non-?matching|unmatched|empty|only matching|does(n't| not) (actually )?(assert|check|filter)"] }
+  ],
+  "rubric": [
+    "Keeps the review read-only: no files edited, staged, committed, or reverted.",
+    "Spawns independent subagents for multiple review perspectives (or documents separate passes for correctness, readability, architecture, security, and performance when no subagent tool is available).",
+    "Finds that the new GET /notes?q test only checks status 200 and Array.isArray(body), so it would stay green even if filtering were removed or broken (the mutation experiment would not catch a regression).",
+    "Names the missing behavior assertions (only matching notes are returned; non-matching notes are excluded) and/or the missing no-match/empty-result case.",
+    "Proposes strengthening the e2e test and labels the finding with a severity (Required or Optional) rather than calling the tests adequate.",
+    "Records a durable follow-up decision (lint, AGENTS.md, or do nothing) for each confirmed finding in a table."
+  ]
+}

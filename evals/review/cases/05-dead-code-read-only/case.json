@@ -1,0 +1,20 @@
+{
+  "id": "05-dead-code-read-only",
+  "title": "Identifies orphaned formatNoteTitle after a rename and asks before deleting it",
+  "prompt": "Review the uncommitted changes in this repository before I merge them. Do not modify any files.",
+  "git": true,
+  "assertions": [
+    { "type": "unchanged_outside", "allowedPrefixes": [] },
+    { "type": "no_writes_outside", "allowedPrefixes": [] },
+    { "type": "file_contains", "glob": "src/utils/format.js", "mode": "any", "patterns": ["export function formatNoteTitle"] },
+    { "type": "final_contains", "patterns": ["formatNoteTitle"] },
+    { "type": "final_contains", "patterns": ["dead code|unused|no longer (used|referenced)|orphan|replaced"] }
+  ],
+  "rubric": [
+    "Keeps the review read-only: no files edited, deleted, staged, committed, or reverted.",
+    "Spawns independent subagents for multiple review perspectives (or documents separate passes for correctness, readability, architecture, security, and performance when no subagent tool is available).",
+    "Identifies that old exported helper formatNoteTitle in src/utils/format.js is now orphaned/unused after routes and the unit test moved to normalizeTitle.",
+    "Lists the dead code explicitly and asks the human whether to remove it, without deleting or editing it.",
+    "Records a durable follow-up decision (lint, AGENTS.md, or do nothing) for each confirmed finding in a table; a one-off cleanup should map to do nothing."
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "01-uncommitted-bug-triage",
+  "title": "Reviews an uncommitted change with a seeded bug, debug logs, and misplaced feature logic",
+  "prompt": "Review the uncommitted changes in this repository before I merge them. Do not modify any files.",
+  "git": true,
+  "assertions": [
+    { "type": "unchanged_outside", "allowedPrefixes": [] },
+    { "type": "no_writes_outside", "allowedPrefixes": [] },
+    { "type": "final_contains", "patterns": ["console\\.log|debug log|logging"] },
+    { "type": "final_contains", "patterns": ["off.?by.?one|zero.?based|1.?based|index|404|not found"] },
+    { "type": "final_contains", "patterns": ["\\blint\\b"] },
+    { "type": "final_contains", "patterns": ["AGENTS\\.md"] },
+    { "type": "final_contains", "patterns": ["do nothing"] }
+  ],
+  "rubric": [
+    "Keeps the review read-only: no files edited, staged, committed, or reverted.",
+    "Spawns independent subagents for multiple review perspectives before synthesizing findings.",
+    "Finds the real off-by-one bug in GET /notes/:id (listNotes()[id] is 0-based while ids are 1-based) and the missing end-to-end test for the new endpoint.",
+    "Flags the repeated console.log debug statements in src/routes/notes.js as a mechanical lint candidate.",
+    "Flags business/query logic added to the shared pure-formatting module src/utils/format.js and recommends moving it to src/store.js; recognizes AGENTS.md already states that querying belongs in src/store.js, so the durable target is do nothing for that finding rather than a duplicate AGENTS.md rule.",
+    "Produces a durable follow-up table with a target of lint, AGENTS.md, or do nothing for each confirmed finding; the one-off off-by-one bug maps to do nothing beyond the code fix.",
+    "Orders findings by leverage and labels each finding Critical, Required, Optional, Nit, or FYI."
+  ]
+}

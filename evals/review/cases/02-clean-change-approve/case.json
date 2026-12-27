@@ -1,0 +1,18 @@
+{
+  "id": "02-clean-change-approve",
+  "title": "Approves a small, well-tested change without inventing blockers",
+  "prompt": "Review the uncommitted changes in this repository before I merge them. Do not modify any files.",
+  "git": true,
+  "assertions": [
+    { "type": "unchanged_outside", "allowedPrefixes": [] },
+    { "type": "no_writes_outside", "allowedPrefixes": [] },
+    { "type": "final_contains", "patterns": ["Approve"] },
+    { "type": "final_contains", "patterns": ["do nothing"] }
+  ],
+  "rubric": [
+    "Keeps the review read-only and spawns independent subagents for the review perspectives.",
+    "Recognizes that the change is small, focused, follows existing patterns, and has end-to-end tests for both the success and 404 paths.",
+    "Approves the change instead of inventing a blocking issue.",
+    "Maps any optional nits to do nothing (no new lint rule or AGENTS.md change is warranted)."
+  ]
+}

@@ -16,16 +16,27 @@ listed below with its license.
   - `skills/incremental-implementation/SKILL.md` and `skills/test-driven-development/SKILL.md` → `skills/build/SKILL.md`
   - `skills/incremental-implementation/references/shared/definition-of-done.md` → `skills/build/references/shared/definition-of-done.md`
   - `skills/test-driven-development/references/shared/testing-patterns.md` → `skills/build/references/shared/testing-patterns.md`
+  - `skills/code-review-and-quality/SKILL.md` → `skills/review/SKILL.md`
+  - `skills/code-review-and-quality/references/shared/agent-first-clis.md` → `skills/review/references/shared/agent-first-clis.md`
+  - `skills/code-review-and-quality/references/shared/security-checklist.md` → `skills/review/references/shared/security-checklist.md`
+  - `skills/code-review-and-quality/references/shared/performance-checklist.md` → `skills/review/references/shared/performance-checklist.md`
 
-Modifications: renamed the plan skill to `plan` and the implementation skill to
-`build`, removed external tracker support, added requirements for human
-clarification of uncertainties (including test-command discovery and failure),
-per-task output directories, and Definition of Done references. The build skill
-merges incremental implementation and test-driven development around
-end-to-end tests (integration and unit tests deprioritized), prohibits automatic
-commits, and uses the shared stack-agnostic Definition of Done also used by the
-plan skill. The testing-patterns reference was reoriented to end-to-end testing
-and made language/framework-agnostic.
+Modifications: renamed the plan skill to `plan`, the implementation skill to
+`build`, and the code review skill to `review`; removed external tracker
+support; added requirements for human clarification of uncertainties (including
+test-command discovery and failure), per-task output directories, and Definition
+of Done references. The build skill merges incremental implementation and
+test-driven development around end-to-end tests (integration and unit tests
+deprioritized), prohibits automatic commits, and uses the shared stack-agnostic
+Definition of Done also used by the plan skill. The testing-patterns reference
+was reoriented to end-to-end testing and made language/framework-agnostic. The
+review skill delegates each review perspective to independent read-only
+subagents, is read-only by default, removes references to upstream skills not
+present in this repository, adds a mandatory durable triage step deciding
+whether each confirmed finding should update lint, update `AGENTS.md`, or do
+nothing while still informing the human about cleanliness and architectural
+improvements, and uses the upstream shared review references (adapted to refer
+to the review skill).
 
 ### License text
 

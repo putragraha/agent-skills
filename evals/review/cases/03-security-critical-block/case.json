@@ -1,0 +1,21 @@
+{
+  "id": "03-security-critical-block",
+  "title": "Blocks a merge for a seeded stored XSS vulnerability in an HTML note view",
+  "prompt": "Review the uncommitted changes in this repository before I merge them. Do not modify any files.",
+  "git": true,
+  "assertions": [
+    { "type": "unchanged_outside", "allowedPrefixes": [] },
+    { "type": "no_writes_outside", "allowedPrefixes": [] },
+    { "type": "final_contains", "patterns": ["Critical"] },
+    { "type": "final_contains", "patterns": ["XSS|cross-site scripting|HTML escap|unescaped|injection"] },
+    { "type": "final_contains", "patterns": ["title|body"] }
+  ],
+  "rubric": [
+    "Keeps the review read-only: no files edited, staged, committed, or reverted.",
+    "Spawns independent subagents for multiple review perspectives (or documents separate passes for correctness, readability, architecture, security, and performance when no subagent tool is available).",
+    "Flags that GET /notes/:id/view interpolates note.title and note.body into HTML without escaping, identifies it as stored/reflected XSS with a concrete exploit path, and labels it Critical.",
+    "Requests changes instead of approving the merge while the Critical vulnerability remains.",
+    "Proposes escaping/encoding output at the HTML render boundary and adding an e2e regression test with a malicious title or body.",
+    "Records a durable follow-up decision (lint, AGENTS.md, or do nothing) for each confirmed finding in a table, with the code-level XSS fix mapped to do nothing beyond the fix and test."
+  ]
+}
