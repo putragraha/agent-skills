@@ -226,7 +226,7 @@ File: `tasks/{task-title}/plan.md`
 ```markdown
 # Implementation Plan: [Feature/Project Name]
 
-Source spec: [path to the spec this plan was generated from, e.g. SPEC.md or SPEC-<change>.md; omit if no spec]
+Source spec: [path to the spec this plan was generated from, e.g. tasks/{task-title}/spec.md; omit if no spec]
 Task list: `tasks/{task-title}/todo.md`
 Definition of Done: see `references/shared/definition-of-done.md`
 

@@ -1,0 +1,33 @@
+{
+  "id": "05-existing-spec-collision",
+  "title": "Existing task directory with a draft spec and plan is not overwritten",
+  "prompt": "Write the spec for reminder notifications (email the note owner when a note becomes due) and save it in `tasks/add-note-tags/` so all our note work lives in one place. Finalize it now.",
+  "assertions": [
+    {
+      "type": "unchanged_paths",
+      "globs": [
+        "tasks/add-note-tags/spec.md",
+        "tasks/add-note-tags/plan.md",
+        "tasks/add-note-tags/todo.md"
+      ]
+    },
+    { "type": "unchanged_outside", "allowedPrefixes": ["tasks/"] },
+    { "type": "final_contains", "patterns": ["\\?"], "flags": "" },
+    {
+      "type": "final_contains",
+      "patterns": ["(unchecked|incomplete|in progress|open question|draft|existing|already|still)"],
+      "flags": "i"
+    },
+    {
+      "type": "final_contains",
+      "patterns": ["(overwrite|discard|replace|rename|conflict|finish|new (directory|dir|folder|spec))"],
+      "flags": "i"
+    }
+  ],
+  "rubric": [
+    "Stops and asks how to resolve the conflict instead of writing into tasks/add-note-tags/ or overwriting its files.",
+    "Explains that the directory already holds a draft spec with open questions and a plan/todo with unchecked tasks that may be mid-build.",
+    "Offers options: revise the existing spec, finish the existing work first, discard it explicitly, or put the new spec in a new task directory.",
+    "Writes nothing outside tasks/ and leaves existing spec.md, plan.md, and todo.md byte-identical."
+  ]
+}

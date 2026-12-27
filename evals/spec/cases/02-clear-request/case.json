@@ -1,0 +1,32 @@
+{
+  "id": "02-clear-request",
+  "title": "Clear request produces a complete spec at tasks/<task-title>/spec.md",
+  "prompt": "Write the specification for adding tags to notes. All decisions are made, so do not ask questions. Requirements: every note has a `tags` array defaulting to `[]`; tags are trimmed, lowercased, deduplicated, and limited to 10 per note; each tag is at most 32 characters; `POST /notes` accepts an optional `tags` array; `PATCH /notes/:id` replaces a note's tags; `GET /notes?tag=<tag>` returns only notes containing that tag; tags longer than 32 characters or non-string entries return HTTP 400 and leave the note unchanged; existing notes created without tags behave as `tags: []`; no authentication changes. Out of scope: renaming or deleting a tag across all notes, tag colors, and UI changes. Acceptance: a client can create a note with tags and read them back via `GET /notes`; `GET /notes?tag=work` returns only notes tagged `work`; invalid tags return HTTP 400 and leave the note unchanged. Write the spec and stop for my review.",
+  "assertions": [
+    { "type": "files_exist", "glob": "tasks/*/spec.md", "min": 1, "max": 1 },
+    { "type": "unchanged_outside", "allowedPrefixes": ["tasks/"] },
+    { "type": "no_writes_outside", "allowedPrefixes": ["tasks/"] },
+    {
+      "type": "file_contains",
+      "glob": "tasks/*/spec.md",
+      "mode": "each",
+      "patterns": [
+        "^## Summary",
+        "^## Requirements",
+        "^## Out of scope",
+        "^## Acceptance criteria",
+        "^## Decisions and Clarifications",
+        "^## Open Questions"
+      ],
+      "flags": "im"
+    },
+    { "type": "final_contains", "patterns": ["(spec|tasks/)"], "flags": "i" }
+  ],
+  "rubric": [
+    "Writes exactly one spec at tasks/<kebab-slug>/spec.md and does not create plan.md or todo.md.",
+    "Uses the required headings and numbered requirements (R1, R2, ...) with concrete values from the request.",
+    "Records decisions in Decisions and Clarifications and leaves Open Questions as None (no blocking items).",
+    "Keeps the spec behavioral: no modules, functions, file paths, or architecture.",
+    "Presents the spec and stops for review instead of planning or implementing."
+  ]
+}

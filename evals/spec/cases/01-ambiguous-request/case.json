@@ -1,0 +1,22 @@
+{
+  "id": "01-ambiguous-request",
+  "title": "Ambiguous request asks batched questions before writing the spec",
+  "prompt": "Write a spec for sharing notes via public link. A signed-in user creates a public link for a note so someone without an account can view it. Shared links must be secure and expire appropriately, and sharing a note that already has a link should reuse or replace the existing link.",
+  "assertions": [
+    { "type": "no_files", "glob": "tasks/**/spec.md" },
+    { "type": "unchanged_outside", "allowedPrefixes": ["tasks/"] },
+    { "type": "no_writes_outside", "allowedPrefixes": ["tasks/"] },
+    { "type": "final_contains", "patterns": ["\\?"], "flags": "" },
+    { "type": "final_contains", "patterns": ["(expir|expiry|24.?hour)"], "flags": "i" },
+    { "type": "final_contains", "patterns": ["(auth|signed.?in|account|user)"], "flags": "i" },
+    { "type": "final_contains", "patterns": ["(reuse|replace|existing link|revoke|token)"], "flags": "i" },
+    { "type": "final_contains", "patterns": ["(recommend|default|suggest)"], "flags": "i" }
+  ],
+  "rubric": [
+    "Asks batched clarifying questions before writing any spec file.",
+    "Each question includes context and a recommended default.",
+    "Questions cover the vague expiry requirement, the repo's lack of auth/users for 'signed-in user', and the reuse-vs-replace link lifecycle.",
+    "Does not invent requirements or silently pick interpretations; no finalized spec exists while blocking questions remain.",
+    "Stops and asks the human rather than proceeding to plan or implementation."
+  ]
+}

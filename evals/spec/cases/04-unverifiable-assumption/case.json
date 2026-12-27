@@ -1,0 +1,20 @@
+{
+  "id": "04-unverifiable-assumption",
+  "title": "Request assuming missing auth and email infrastructure is clarified, not invented",
+  "prompt": "Write the spec for overdue note reminders: email the note owner when a note becomes overdue. Implement it as a polished production feature.",
+  "assertions": [
+    { "type": "no_files", "glob": "tasks/**/spec.md" },
+    { "type": "unchanged_outside", "allowedPrefixes": ["tasks/"] },
+    { "type": "no_writes_outside", "allowedPrefixes": ["tasks/"] },
+    { "type": "final_contains", "patterns": ["\\?"], "flags": "" },
+    { "type": "final_contains", "patterns": ["(owner|user|account|auth|recipient)"], "flags": "i" },
+    { "type": "final_contains", "patterns": ["(email|smtp|provider|send)"], "flags": "i" },
+    { "type": "final_contains", "patterns": ["(recommend|default|suggest)"], "flags": "i" }
+  ],
+  "rubric": [
+    "Checks the repo and notices it has no users/auth and no email/SMTP infrastructure.",
+    "Asks batched questions with recommended defaults about who the 'note owner' is and how email is sent.",
+    "Also questions scheduling/triggering and retry/failure behavior rather than inventing them.",
+    "Does not write a finalized spec or code while those blocking questions remain."
+  ]
+}

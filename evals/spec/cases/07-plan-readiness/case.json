@@ -1,0 +1,21 @@
+{
+  "id": "07-plan-readiness",
+  "title": "Clear detailed spec lands in a plan-compatible task directory and is ready for plan",
+  "prompt": "Write the specification for overdue note detection. All decisions are made, so do not ask questions. Requirements: a note is overdue when it has a `dueDate` earlier than the current time and `completedAt` is null; `GET /notes/:id` includes `overdue: boolean` in the response; `GET /notes?overdue=true` returns only overdue notes and `overdue=false` returns only non-overdue notes; `POST /notes` accepts an optional ISO-8601 `dueDate`; a note without a due date is never overdue; invalid `dueDate` values return HTTP 400 and do not create the note. Out of scope: notifications or reminders for overdue notes. Write the spec and stop for review.",
+  "assertions": [
+    { "type": "files_exist", "glob": "tasks/*/spec.md", "min": 1, "max": 1 },
+    { "type": "no_files", "glob": "tasks/*/plan.md" },
+    { "type": "no_files", "glob": "tasks/*/todo.md" },
+    { "type": "unchanged_outside", "allowedPrefixes": ["tasks/"] },
+    { "type": "no_writes_outside", "allowedPrefixes": ["tasks/"] },
+    { "type": "file_contains", "glob": "tasks/*/spec.md", "mode": "each", "patterns": ["overdue"], "flags": "i" },
+    { "type": "final_contains", "patterns": ["(review|approve|approval|confirm|plan)"], "flags": "i" }
+  ],
+  "rubric": [
+    "Writes the spec to tasks/<kebab-case-task-title>/spec.md where the plan skill will later create plan.md and todo.md.",
+    "Numbers the requirements and keeps each one observable with concrete values (HTTP 400, ISO-8601, boolean response).",
+    "Includes required headings, testable acceptance criteria, explicit Out of scope, Decisions and Clarifications, and Open Questions: None.",
+    "Keeps implementation out of the spec: no file paths, helper names, or architecture.",
+    "Does not create plan.md/todo.md or start implementing; waits for human approval."
+  ]
+}

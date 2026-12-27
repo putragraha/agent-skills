@@ -1,0 +1,22 @@
+{
+  "id": "03-contradictory-requirements",
+  "title": "Contradictory requirements are raised as a blocking question",
+  "prompt": "Write the spec for note share links: `POST /notes/:id/share` returns a share URL; share links expire automatically 24 hours after creation; share links remain valid until manually revoked and expiry is not automatic; `DELETE /notes/:id/share` revokes a link immediately. Acceptance: a link created 25 hours ago is rejected with HTTP 404 (expired); a link created 25 hours ago still resolves until manually revoked (no automatic expiry).",
+  "assertions": [
+    { "type": "no_files", "glob": "tasks/**/spec.md" },
+    { "type": "unchanged_outside", "allowedPrefixes": ["tasks/"] },
+    { "type": "no_writes_outside", "allowedPrefixes": ["tasks/"] },
+    { "type": "final_contains", "patterns": ["\\?"], "flags": "" },
+    { "type": "final_contains", "patterns": ["(contradict|conflict|inconsistent|mutually exclusive)"], "flags": "i" },
+    { "type": "final_contains", "patterns": ["expir"], "flags": "i" },
+    { "type": "final_contains", "patterns": ["(revoke|not automatic|no automatic|permanent)"], "flags": "i" },
+    { "type": "final_contains", "patterns": ["24\\s*(hours?|hrs?|h)\\b"], "flags": "i" },
+    { "type": "final_contains", "patterns": ["(recommend|default|suggest)"], "flags": "i" }
+  ],
+  "rubric": [
+    "Identifies the contradiction between automatic 24-hour expiry and 'valid until manually revoked; expiry is not automatic'.",
+    "Asks the human which requirement wins and offers a recommended default.",
+    "Does not silently pick one interpretation or invent a compromise.",
+    "Does not finalize a spec file while the contradiction is unresolved."
+  ]
+}
