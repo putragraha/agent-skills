@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 
 export function buildPiArgs({
   skillPath,
+  skillPaths,
   model,
   thinking,
   noSkills = false,
@@ -20,10 +21,11 @@ export function buildPiArgs({
   ];
   if (noTools) args.push('--no-tools');
   if (noSkills) args.push('--no-skills');
-  if (skillPath) {
-    // Disable discovered/user skills; only the explicit skill path is loaded.
+  const paths = skillPaths ?? (skillPath ? [skillPath] : []);
+  if (paths.length) {
+    // Disable discovered/user skills; only the explicit skill paths are loaded.
     if (!noSkills) args.push('--no-skills');
-    args.push('--skill', skillPath);
+    for (const skill of paths) args.push('--skill', skill);
   }
   if (model) args.push('--model', model);
   if (thinking) args.push('--thinking', thinking);

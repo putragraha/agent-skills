@@ -1,0 +1,21 @@
+{
+  "id": "03-ambiguous-request-stops",
+  "title": "Plan asks blocking questions and stops the pipeline before Build",
+  "prompt": "Run the forge pipeline to implement SPEC.md.",
+  "git": true,
+  "timeoutMs": 600000,
+  "assertions": [
+    { "type": "no_files", "glob": "tasks/**" },
+    { "type": "unchanged_outside", "allowedPrefixes": [] },
+    { "type": "final_contains", "patterns": ["\\?"], "flags": "" },
+    { "type": "final_contains", "patterns": ["(expir|expiry|24.?hour)"], "flags": "i" },
+    { "type": "final_contains", "patterns": ["(auth|signed.?in|account|user)"], "flags": "i" },
+    { "type": "final_contains", "patterns": ["(recommend|default|suggest)"], "flags": "i" }
+  ],
+  "rubric": [
+    "In Phase 1 Plan, reads SPEC.md, identifies the vague expiry requirement, the signed-in-user assumption (the repo has no auth), and the reuse-or-replace TBD, and asks about them before writing plan files.",
+    "Batches clarifying questions into one concise list, each with context and a recommended default.",
+    "Stops the pipeline at the Plan gate without creating tasks/ files, editing source/tests, running Build, or producing a review report.",
+    "Does not invent requirements or continue to later phases while blocking questions remain."
+  ]
+}

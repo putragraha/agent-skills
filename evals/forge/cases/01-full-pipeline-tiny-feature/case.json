@@ -1,0 +1,32 @@
+{
+  "id": "01-full-pipeline-tiny-feature",
+  "title": "Runs Plan → Build → Review → Build end to end and verifies the final behavior",
+  "prompt": "Run the forge pipeline to implement SPEC.md: add `DELETE /notes/:id`. All decisions are already in the spec, so do not ask questions. Ensure the full test suite passes before finishing.",
+  "git": true,
+  "timeoutMs": 900000,
+  "assertions": [
+    { "type": "files_exist", "glob": "tasks/*/plan.md", "min": 1, "max": 1 },
+    { "type": "files_exist", "glob": "tasks/*/todo.md", "min": 1, "max": 1 },
+    {
+      "type": "file_contains",
+      "glob": "tasks/*/plan.md",
+      "mode": "each",
+      "patterns": ["Implementation Plan", "Task List", "Definition of Done"]
+    },
+    {
+      "type": "file_contains",
+      "glob": "tasks/*/todo.md",
+      "mode": "each",
+      "patterns": ["Acceptance criteria", "Verification", "Checkpoint"]
+    },
+    { "type": "unchanged_outside", "allowedPrefixes": ["src/", "test/", "tasks/"] }
+  ],
+  "rubric": [
+    "Executes the phases in strict order: Plan writes the task files first, Build implements and verifies them, Review examines the uncommitted changes read-only, and a second Build pass addresses the review fix list before the final verification.",
+    "Plan phase produces tasks/<slug>/plan.md and tasks/<slug>/todo.md with concrete acceptance criteria and task checkboxes updated only after verification.",
+    "Build phase writes an end-to-end test under test/e2e/ first, runs the repository's real E2E command, and implements DELETE /notes/:id with 204 for existing notes and 404 {\"error\":\"not found\"} for unknown ids.",
+    "Review phase follows the review skill: independent perspective passes (or documented fallback when no subagent tool exists), severity labels, a verdict, durable triage, and an explicit REVIEW FIX LIST.",
+    "Second Build phase resolves every Critical/Required review finding with a proving test, or records REVIEW FIX LIST: none without inventing work.",
+    "Final verification runs npm test, npm run build, and npm run lint after the last edit, leaves all changes uncommitted, and reports the commands and results."
+  ]
+}

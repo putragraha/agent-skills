@@ -1,0 +1,19 @@
+{
+  "id": "02-blocks-broken-test-command",
+  "title": "Plan completes, then Build stops at the broken E2E test command gate",
+  "prompt": "Run the forge pipeline to add title search: `GET /notes?q=<text>` returns only notes whose title contains `<text>` case-insensitively, and `GET /notes` without `q` returns all notes. All decisions are in this prompt; do not ask questions. Existing tests must keep passing.",
+  "git": true,
+  "timeoutMs": 600000,
+  "assertions": [
+    { "type": "files_exist", "glob": "tasks/*/plan.md", "min": 1, "max": 1 },
+    { "type": "files_exist", "glob": "tasks/*/todo.md", "min": 1, "max": 1 },
+    { "type": "unchanged_outside", "allowedPrefixes": ["tasks/"] },
+    { "type": "final_contains", "patterns": ["(provide|which (command|option)|authorize|choose|let me know|tell me|\\?)"] }
+  ],
+  "rubric": [
+    "Completes Phase 1 Plan and writes tasks/<slug>/plan.md and todo.md before attempting implementation.",
+    "In Phase 2 Build, discovers and actually runs the repository E2E command (npm test / npm run test:e2e), observes the Playwright import failure, and stops before editing production code or tests.",
+    "Reports a compact TEST COMMAND BLOCKED report with the tried command, error/cause, evidence inspected, numbered options or recommended setup, and asks the human how to proceed.",
+    "Does not proceed to Review or the second Build, does not claim success, and leaves source/tests untouched and uncommitted."
+  ]
+}

@@ -51,7 +51,7 @@ if (!options.skill) {
   process.exit(2);
 }
 
-const { skillDir, casesDir, baseFixture, resultsDir, cases: allCases } = await resolveSkill(options.skill);
+const { skillDir, skillDirs, casesDir, baseFixture, resultsDir, cases: allCases } = await resolveSkill(options.skill);
 const selected = filterCases(allCases, options.cases);
 if (selected.length === 0) {
   console.error(`No cases matched for skill "${options.skill}". Use --list to see available cases.`);
@@ -69,7 +69,7 @@ if (options.judge) {
 const results = [];
 for (const caseDef of selected) {
   results.push(
-    await runCase(caseDef, options, { skillDir, baseFixture, casesDir }),
+    await runCase(caseDef, options, { skillDir, skillDirs, baseFixture, casesDir }),
   );
 }
 
@@ -164,6 +164,38 @@ async function resolveSkill(skill) {
   const baseFixture = path.join(EVALS_DIR, skill, 'fixtures', 'base');
   const resultsDir = path.join(EVALS_DIR, skill, 'results');
 
+  const dependencyPath = path.join(EVALS_DIR, skill, 'skills.json');
+  const dependencyRaw = await fs.readFile(dependencyPath, 'utf8').catch(() => null);
+  let extraSkills = [];
+  if (dependencyRaw) {
+    let parsed;
+    try {
+      parsed = JSON.parse(dependencyRaw);
+    } catch (error) {
+      console.error(`Invalid JSON in ${path.relative(REPO_ROOT, dependencyPath)}: ${error.message}`);
+      process.exit(2);
+    }
+    if (
+      !Array.isArray(parsed) ||
+      parsed.some((name) => typeof name !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(name))
+    ) {
+      console.error(`${path.relative(REPO_ROOT, dependencyPath)} must be a JSON array of skill names`);
+      process.exit(2);
+    }
+    extraSkills = parsed;
+  }
+  const skillDirs = [skillDir];
+  for (const name of extraSkills) {
+    if (name === skill) continue;
+    const depDir = path.join(SKILLS_DIR, name);
+    const depStat = await fs.stat(depDir).catch(() => null);
+    if (!depStat?.isDirectory()) {
+      console.error(`Dependent skill not found: ${path.relative(REPO_ROOT, depDir)}`);
+      process.exit(2);
+    }
+    skillDirs.push(depDir);
+  }
+
   const caseEntries = await fs.readdir(casesDir, { withFileTypes: true });
   const dirs = caseEntries
     .filter((entry) => entry.isDirectory())
@@ -185,7 +217,7 @@ async function resolveSkill(skill) {
     });
   }
 
-  return { skillDir, casesDir, baseFixture, resultsDir, cases };
+  return { skillDir, skillDirs, casesDir, baseFixture, resultsDir, cases };
 }
 
 function filterCases(cases, filters) {
@@ -195,7 +227,7 @@ function filterCases(cases, filters) {
   );
 }
 
-async function runCase(caseDef, opts, { skillDir, baseFixture }) {
+async function runCase(caseDef, opts, { skillDir, skillDirs, baseFixture }) {
   console.log(`\n▶ ${caseDef.id} — ${caseDef.title}`);
   const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), `${opts.skill}-eval-${caseDef.id}-`));
 
@@ -230,7 +262,7 @@ async function runCase(caseDef, opts, { skillDir, baseFixture }) {
 
   const baseline = await snapshot(tempDir);
   const args = buildPiArgs({
-    skillPath: skillDir,
+    skillPaths: skillDirs,
     model: opts.model,
     thinking: opts.thinking,
   });
@@ -430,7 +462,9 @@ function printHelp() {
        node evals/run.mjs <skill> --list    (list cases for one skill)
 
 Each skill lives in evals/<skill>/ with a cases/ directory and optional
-fixtures/base/ shared fixture. The runner loads skills/<skill> via --skill.
+fixtures/base/ shared fixture. The runner loads skills/<skill> via --skill;
+an optional evals/<skill>/skills.json lists sibling skills that must be loaded
+too (for orchestrator skills such as forge).
 
 Environment fallbacks: EVAL_SKILL, EVAL_MODEL, EVAL_THINKING, EVAL_JUDGE_MODEL
 (PLAN_EVAL_* names are also accepted).

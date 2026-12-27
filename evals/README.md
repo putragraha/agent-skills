@@ -81,6 +81,12 @@ user-installed skills. `--skill` alone only advertises the skill, so the prompt
 is prefixed with `/skill:<name>` to force-expand the full `SKILL.md` instructions
 into the run. `--offline` disables startup network calls.
 
+An orchestrator skill that depends on sibling skills can add an optional
+`evals/<skill>/skills.json` JSON array of skill names (for example
+`evals/forge/skills.json` lists `["plan", "build", "review"]`). The runner
+resolves those under `skills/` and passes each as an additional `--skill` path,
+so only the skill under test and its declared dependencies are loaded.
+
 Results are printed as pass/fail checks and written to
 `evals/<skill>/results/latest.json` (gitignored). Failed cases keep their temp
 directory and print its path; `--keep` does the same for passing cases.
@@ -110,6 +116,8 @@ Say you add `skills/review/SKILL.md` and want evals for it:
 2. Add `evals/review/cases/01-foo/fixture/` with files to overlay onto the fixture
    repo (e.g. a seeded bug, a diff, a `SPEC.md`). If every case shares a repo, put
    it in `evals/review/fixtures/base/` and keep `fixture/` as per-case overrides.
+   If the skill depends on other repo skills, add `evals/<skill>/skills.json` with
+   their names.
    Optional per-case fields in `case.json`:
    - `"remove": ["test"]` — delete paths copied from the base/overlay fixture.
    - `"git": true` — run `git init` + commit the fixture in the temp dir before
@@ -149,7 +157,8 @@ Say you add `skills/review/SKILL.md` and want evals for it:
 
 No runner code changes are needed for a new skill: the runner resolves
 `skills/<skill>`, `evals/<skill>/cases/`, optional `evals/<skill>/fixtures/base/`,
-and writes `evals/<skill>/results/latest.json`.
+optional `evals/<skill>/skills.json` dependencies, and writes
+`evals/<skill>/results/latest.json`.
 
 ## Case checks
 
